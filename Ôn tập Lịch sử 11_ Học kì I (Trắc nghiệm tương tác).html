@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Kiểm tra Học kì I - Lịch sử 11</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for crisp icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(.disabled-opt) {
+      transform: translateY(-1px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Title & Badge -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+            <i class="fa-solid fa-landmark text-lg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Ôn Tập Học Kì I • Lịch Sử 11</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Đề luyện tập chuẩn
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Phần I: Trắc nghiệm nhiều phương án • Phần II: Trắc nghiệm Đúng/Sai tư liệu</p>
+          </div>
+        </div>
+
+        <!-- Timer, Progress & Actions -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+          <!-- Timer -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-mono text-sm font-semibold" title="Thời gian làm bài">
+            <i class="fa-regular fa-clock text-indigo-600"></i>
+            <span id="timer-display">00:00</span>
+          </div>
+
+          <!-- Progress Counter -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-sm font-semibold">
+            <i class="fa-solid fa-list-check text-indigo-600"></i>
+            <span>Đã làm: <strong id="answered-count">0</strong>/<strong id="total-count">0</strong></span>
+          </div>
+
+          <!-- Submit / Retry Button -->
+          <button id="btn-submit-top" onclick="handleSubmitClick()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Nộp bài</span>
+          </button>
+
+          <button id="btn-reset-top" onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 active:scale-95 text-slate-700 border border-slate-300 font-semibold text-sm transition flex items-center gap-1.5 cursor-pointer" title="Làm lại từ đầu">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span class="hidden sm:inline">Làm lại</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+        <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- Score Summary Banner (Hidden until submitted) -->
+    <section id="result-banner" class="hidden mb-6 rounded-2xl bg-white border-2 border-indigo-200 shadow-lg overflow-hidden animate-fade-in">
+      <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 px-6 py-4 text-white flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-2xl">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold">Kết Quả Chấm Điểm Bài Làm</h2>
+            <p id="result-subtitle" class="text-indigo-100 text-sm">Hoàn thành bài kiểm tra ôn tập Lịch sử 11</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="filterIncorrectOnly()" id="btn-filter-wrong" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-semibold border border-white/30 transition cursor-pointer">
+            <i class="fa-solid fa-filter mr-1.5"></i>Chỉ xem câu sai
+          </button>
+          <button onclick="openResetModal()" class="px-4 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow transition cursor-pointer">
+            <i class="fa-solid fa-rotate-right mr-1.5"></i>Làm lại bài
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Score (Thang 10) -->
+        <div class="p-4 rounded-2xl bg-indigo-50/80 border border-indigo-100 flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Điểm tổng kết (Thang 10)</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="score-ten" class="text-3xl sm:text-4xl font-extrabold text-indigo-700">0.00</span>
+            <span class="text-sm font-semibold text-indigo-500">/ 10 điểm</span>
+          </div>
+          <p id="score-grade-label" class="text-xs font-medium text-slate-600 mt-1">Đánh giá: —</p>
+        </div>
+
+        <!-- Part I Breakdown -->
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100 flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Phần I (Trắc nghiệm 4 lựa chọn)</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="part1-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</span>
+            <span id="part1-total" class="text-sm font-semibold text-emerald-600">/ 43 câu</span>
+          </div>
+          <p id="part1-points" class="text-xs font-medium text-slate-600 mt-1">Điểm phần I: 0.00 đ</p>
+        </div>
+
+        <!-- Part II Breakdown -->
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-100 flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-700">Phần II (Đúng/Sai tư liệu)</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="part2-correct" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0</span>
+            <span id="part2-total" class="text-sm font-semibold text-amber-600">/ 20 ý</span>
+          </div>
+          <p id="part2-points" class="text-xs font-medium text-slate-600 mt-1">Điểm phần II: 0.00 đ (Quy tắc chuẩn THPT)</p>
+        </div>
+
+        <!-- Time & Accuracy -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Thời gian & Tỉ lệ chính xác</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="result-accuracy" class="text-2xl sm:text-3xl font-extrabold text-slate-800">0%</span>
+            <span id="result-time" class="text-sm font-semibold text-slate-500">• 00:00</span>
+          </div>
+          <p class="text-xs font-medium text-slate-500 mt-1">Cuộn xuống dưới để xem giải thích từng câu</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Navigation Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-2" id="filter-tabs">
+          <button onclick="setFilter('all')" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer">
+            Tất cả (48 câu)
+          </button>
+          <button onclick="setFilter('bai1')" data-filter="bai1" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Bài 1: CM Tư sản (11)
+          </button>
+          <button onclick="setFilter('bai2')" data-filter="bai2" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Bài 2: CNTB (11)
+          </button>
+          <button onclick="setFilter('bai3')" data-filter="bai3" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Bài 3: Liên Xô (10)
+          </button>
+          <button onclick="setFilter('bai4')" data-filter="bai4" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+            Bài 4: CNXH sau 1945 (11)
+          </button>
+          <button onclick="setFilter('part2')" data-filter="part2" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+            Phần II: Đúng/Sai Tư liệu (5 câu / 20 ý)
+          </button>
+        </div>
+
+        <!-- Toggle Question Navigator -->
+        <button onclick="toggleQuestionPalette()" class="self-start lg:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer shrink-0">
+          <i class="fa-solid fa-table-cells text-indigo-600"></i>
+          <span>Bảng câu hỏi</span>
+          <i id="palette-chevron" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
+        </button>
+      </div>
+
+      <!-- Collapsible Question Palette -->
+      <div id="question-palette-container" class="hidden mt-4 pt-4 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
+          <span>Bấm vào số câu để di chuyển nhanh:</span>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Chưa làm</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Đã chọn</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai</span>
+          </div>
+        </div>
+        <div id="question-palette" class="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-16 gap-1.5">
+          <!-- Buttons injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions List Container -->
+    <div id="questions-container" class="space-y-5">
+      <!-- Questions rendered dynamically here -->
+    </div>
+
+    <!-- Bottom Submit / Action Bar -->
+    <div class="mt-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-sm text-slate-600 text-center sm:text-left">
+        <p class="font-semibold text-slate-800">Bạn đã kiểm tra kĩ các câu trả lời chưa?</p>
+        <p class="text-xs text-slate-500 mt-0.5">Hệ thống sẽ chấm điểm tự động theo thang điểm 10 và hiển thị đáp án + giải thích chi tiết.</p>
+      </div>
+      <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
+        <button onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          <i class="fa-solid fa-rotate-right mr-1.5"></i>Làm lại
+        </button>
+        <button id="btn-submit-bottom" onclick="handleSubmitClick()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition cursor-pointer">
+          <i class="fa-solid fa-check-double mr-1.5"></i>Nộp bài & Chấm điểm
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Custom Modal (Confirm Submit / Reset / Alert) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-start gap-3.5">
+        <div id="modal-icon-box" class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+          <i id="modal-icon" class="fa-solid fa-circle-question"></i>
+        </div>
+        <div class="flex-1">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Xác nhận nộp bài</h3>
+          <p id="modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Bạn có chắc chắn muốn nộp bài không?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel-btn" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+          Tiếp tục làm bài
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in">
+    <i class="fa-solid fa-circle-info text-indigo-400"></i>
+    <span id="toast-text">Thông báo</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU ĐỀ ÔN TẬP KIỂM TRA HỌC KÌ I - LỊCH SỬ KHỐI 11
+    // =========================================================================
+    const quizData = [
+      // ==================== BÀI 1: CÁCH MẠNG TƯ SẢN VÀ SỰ PHÁT TRIỂN CỦA CNTB ====================
+      {
+        id: "b1_c1",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 1",
+        question: "Đầu thế kỉ XVII, ngành công nghiệp phát triển nhất ở nước Anh là",
+        options: [
+          "A. luyện kim.",
+          "B. máy hơi nước.",
+          "C. len, dạ.",
+          "D. chế tạo máy móc."
+        ],
+        correct: 2,
+        explanation: "Đầu thế kỉ XVII, công nghiệp len, dạ phát triển rất mạnh ở Anh, kéo theo nhu cầu lớn về lông cừu và dẫn đến phong trào 'rào đất cướp ruộng' của tầng lớp quý tộc mới."
+      },
+      {
+        id: "b1_c2",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 2",
+        question: "Đẳng cấp thứ ba trong xã hội Pháp trước cách mạng gồm những lực lượng nào?",
+        options: [
+          "A. Tư sản, nông dân, bình dân thành thị.",
+          "B. Quý tộc, nông dân, tăng lữ, thợ thủ công.",
+          "C. Tăng lữ, quý tộc và tư sản, nông dân.",
+          "D. Vua, quan lại, tăng lữ, bình dân thành thị."
+        ],
+        correct: 0,
+        explanation: "Xã hội Pháp trước cách mạng chia làm 3 đẳng cấp: Tăng lữ (đẳng cấp 1), Quý tộc (đẳng cấp 2) có mọi đặc quyền; Đẳng cấp thứ ba gồm tư sản, nông dân, bình dân thành thị phải chịu mọi thứ thuế và không có quyền lợi chính trị."
+      },
+      {
+        id: "b1_c3",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 3",
+        question: "Đến giữa thế kỉ XVIII, miền Bắc của 13 bang thuộc địa Anh ở Bắc Mĩ phổ biến phát triển",
+        options: [
+          "A. kinh tế đồn điền.",
+          "B. công trường thủ công.",
+          "C. dệt và làm gốm.",
+          "D. phường hội thủ công."
+        ],
+        correct: 1,
+        explanation: "Đến giữa thế kỉ XVIII, miền Bắc 13 thuộc địa Anh ở Bắc Mĩ phát triển mạnh kinh tế công thương nghiệp với nhiều công trường thủ công, trong khi miền Nam phát triển kinh tế đồn điền."
+      },
+      {
+        id: "b1_c4",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 4",
+        question: "Các cuộc cách mạng tư sản thế kỉ XVI – XVIII có hai nhiệm vụ cơ bản là",
+        options: [
+          "A. dân tộc và dân chủ.",
+          "B. dân tộc và dân sinh.",
+          "C. độc lập và tự do.",
+          "D. dân chủ và dân quyền."
+        ],
+        correct: 0,
+        explanation: "Hai nhiệm vụ cơ bản của các cuộc cách mạng tư sản thời cận đại là nhiệm vụ dân tộc (giải phóng dân tộc hoặc thống nhất thị trường dân tộc) và nhiệm vụ dân chủ (xóa bỏ chế độ phong kiến chuyên chế, xác lập nền dân chủ tư sản)."
+      },
+      {
+        id: "b1_c5",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 5",
+        question: "Một trong những lực lượng lãnh đạo chủ yếu của các cuộc cách mạng tư sản thế kỉ XVI – XVIII là giai cấp",
+        options: [
+          "A. tư sản.",
+          "B. công nhân.",
+          "C. nông dân.",
+          "D. địa chủ."
+        ],
+        correct: 0,
+        explanation: "Lãnh đạo các cuộc cách mạng tư sản thế kỉ XVI – XVIII là giai cấp tư sản hoặc các tầng lớp tư sản hóa (như quý tộc mới ở Anh, chủ nô ở Bắc Mĩ)."
+      },
+      {
+        id: "b1_c6",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 6",
+        question: "Lãnh đạo của cuộc cách mạng tư sản Anh thế kỉ XVII là",
+        options: [
+          "A. tư sản và chủ nô.",
+          "B. tư sản và quý tộc mới.",
+          "C. tăng lữ và quý tộc.",
+          "D. chủ nô và quý tộc."
+        ],
+        correct: 1,
+        explanation: "Cách mạng tư sản Anh thế kỉ XVII diễn ra dưới sự lãnh đạo của liên minh giai cấp tư sản và tầng lớp quý tộc mới."
+      },
+      {
+        id: "b1_c7",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 7",
+        question: "Điểm khác biệt về tình hình chính trị Bắc Mĩ so với nước Anh và Pháp trước khi cách mạng tư sản bùng nổ thế kỉ XVIII là",
+        options: [
+          "A. thực dân phương Tây thống trị.",
+          "B. chế độ phong kiến kìm hãm.",
+          "C. xuất hiện tầng lớp quý tộc mới.",
+          "D. xã hội tồn tại chế độ đẳng cấp."
+        ],
+        correct: 0,
+        explanation: "Trước cách mạng, Anh và Pháp là các quốc gia phong kiến độc lập, còn 13 thuộc địa ở Bắc Mĩ chịu sự thống trị của thực dân Anh."
+      },
+      {
+        id: "b1_c8",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 8",
+        question: "Điểm chung trong tiền đề tư tưởng của các cuộc cách mạng tư sản thế kỉ XVII – XVIII là",
+        options: [
+          "A. Xuất hiện trào lưu tư tưởng tiến bộ của tư sản.",
+          "B. Xuất hiện trào lưu triết học ánh sáng.",
+          "C. Xuất hiện các giai cấp, tầng lớp xã hội mới.",
+          "D. Xuất hiện trào lưu xã hội không tưởng."
+        ],
+        correct: 0,
+        explanation: "Trước các cuộc cách mạng tư sản đều xuất hiện các trào lưu tư tưởng tiến bộ của giai cấp tư sản (như Thanh giáo ở Anh, Triết học Ánh sáng ở Pháp...) nhằm phê phán chế độ cũ và dọn đường cho cách mạng."
+      },
+      {
+        id: "b1_c9",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 9",
+        question: "Nhận xét nào sau đây là đúng về ý nghĩa cách mạng tư sản Pháp cuối thế kỉ XVIII?",
+        options: [
+          "A. Lật đổ và xóa bỏ mọi tàn dư của chế độ phong kiến.",
+          "B. Tạo điều kiện đầy đủ nhất cho kinh tế tư bản phát triển.",
+          "C. Thúc đẩy phong trào giải phóng dân tộc ở Mĩ Latinh.",
+          "D. Thiết lập chế độ quân chủ lập hiến tiến bộ ở Pháp."
+        ],
+        correct: 0,
+        explanation: "Cách mạng tư sản Pháp cuối thế kỉ XVIII được đánh giá là cuộc cách mạng tư sản triệt để nhất, đã lật đổ chế độ phong kiến chuyên chế và xóa bỏ mọi tàn dư phong kiến, mở đường cho chủ nghĩa tư bản phát triển mạnh mẽ."
+      },
+      {
+        id: "b1_c10",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 10",
+        question: "Lãnh đạo các cuộc cách mạng tư sản từ thế kỉ XVII đến thế kỉ XVIII không bao gồm lực lượng nào sau đây?",
+        options: [
+          "A. tư sản.",
+          "B. quý tộc mới.",
+          "C. chủ nô.",
+          "D. công nhân."
+        ],
+        correct: 3,
+        explanation: "Giai cấp công nhân chưa trưởng thành và không phải là lực lượng lãnh đạo các cuộc cách mạng tư sản thế kỉ XVII – XVIII."
+      },
+      {
+        id: "b1_c11",
+        part: 1,
+        topic: "bai1",
+        topicLabel: "Bài 1: Cách mạng tư sản và sự phát triển của Chủ nghĩa Tư bản",
+        numberLabel: "Bài 1 - Câu 11",
+        question: "Cuộc Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ (cuối thế kỉ XVIII) và cuộc cách mạng tư sản Anh (thế kỉ XVII) có điểm giống nhau nào sau đây?",
+        options: [
+          "A. Chống thực dân Anh, giành độc lập dân tộc.",
+          "B. Mở đường cho chủ nghĩa tư bản phát triển.",
+          "C. Có sự lãnh đạo của tầng lớp quý tộc mới.",
+          "D. Diễn ra dưới hình thức một cuộc nội chiến."
+        ],
+        correct: 1,
+        explanation: "Cả hai cuộc cách mạng đều lật đổ rào cản kìm hãm (chế độ phong kiến ở Anh; ách thống trị thực dân Anh ở Bắc Mĩ) và mở đường cho chủ nghĩa tư bản phát triển."
+      },
+
+      // ==================== BÀI 2: SỰ XÁC LẬP VÀ PHÁT TRIỂN CỦA CHỦ NGHĨA TƯ BẢN ====================
+      {
+        id: "b2_c1",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 1",
+        question: "Đầu thế kỉ XIX, các nước Mĩ Latinh giành độc lập từ tay thực dân",
+        options: [
+          "A. Tây Ban Nha và Bồ Đào Nha.",
+          "B. Anh và đế quốc Mĩ.",
+          "C. Tây Ban Nha và Pháp.",
+          "D. Pháp và Đức."
+        ],
+        correct: 0,
+        explanation: "Đầu thế kỉ XIX, phong trào đấu tranh giải phóng dân tộc bùng nổ mạnh mẽ ở Mĩ Latinh, lật đổ ách thống trị của thực dân Tây Ban Nha và Bồ Đào Nha."
+      },
+      {
+        id: "b2_c2",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 2",
+        question: "Chủ nghĩa tư bản hiện đại là thuật ngữ dùng để chỉ chủ nghĩa tư bản",
+        options: [
+          "A. trong giai đoạn tự do cạnh tranh.",
+          "B. bắt đầu chuyển sang giai đoạn độc quyền.",
+          "C. từ sau Chiến tranh thế giới thứ II đến nay.",
+          "D. từ sau Chiến tranh thế giới thứ I đến nay."
+        ],
+        correct: 2,
+        explanation: "Chủ nghĩa tư bản hiện đại là thuật ngữ dùng để chỉ chủ nghĩa tư bản phát triển từ sau Chiến tranh thế giới thứ hai (1945) đến nay với nhiều đặc điểm mới như độc quyền nhà nước và cách mạng khoa học - công nghệ."
+      },
+      {
+        id: "b2_c3",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 3",
+        question: "Sự kiện đánh dấu sự mở rộng của cuộc cách mạng tư sản bên ngoài châu Âu là",
+        options: [
+          "A. Cách mạng tư sản Anh.",
+          "B. Các mạng tư sản Pháp.",
+          "C. Cách mạng tư sản Hà Lan.",
+          "D. Chiến tranh giành độc lập ở Bắc Mĩ."
+        ],
+        correct: 3,
+        explanation: "Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ (1775–1783) là cuộc cách mạng tư sản đầu tiên nổ ra bên ngoài châu Âu, mở rộng phạm vi của chủ nghĩa tư bản sang châu Mĩ."
+      },
+      {
+        id: "b2_c4",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 4",
+        question: "Một trong những đặc điểm cơ bản của chủ nghĩa tư bản hiện đại là",
+        options: [
+          "A. bước đầu xuất khẩu tư bản.",
+          "B. xuất hiện độc quyền nhà nước.",
+          "C. bước đầu xâm lược thuộc địa.",
+          "D. xuất hiện tư bản tài chính."
+        ],
+        correct: 1,
+        explanation: "Chủ nghĩa tư bản hiện đại có các đặc điểm tiêu biểu: xuất hiện độc quyền nhà nước; có sức sản xuất phát triển cao dựa trên thành tựu khoa học - công nghệ; lực lượng lao động có sự chuyển biến về cơ cấu; không ngừng tự điều chỉnh và thích ứng."
+      },
+      {
+        id: "b2_c5",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 5",
+        question: "Sự xác lập của chủ nghĩa tư bản ở châu Âu và Bắc Mĩ thế kỉ XVII – XIX có điểm chung là",
+        options: [
+          "A. thiết lập chế độ quân chủ lập hiến.",
+          "B. thiết lập chế độ cộng hòa.",
+          "C. lật đổ chế độ thực dân.",
+          "D. do giai cấp tư sản lãnh đạo."
+        ],
+        correct: 3,
+        explanation: "Dù hình thức thể chế sau cách mạng có thể khác nhau (quân chủ lập hiến hoặc cộng hòa), điểm chung của các cuộc cách mạng tư sản xác lập CNTB ở châu Âu và Bắc Mĩ là đều do giai cấp tư sản (hoặc tầng lớp tư sản hóa) lãnh đạo."
+      },
+      {
+        id: "b2_c6",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 6",
+        question: "Cuối thế kỉ XIX – đầu thế kỉ XX, các nước tư bản chủ nghĩa đã chuyển sang giai đoạn",
+        options: [
+          "A. tự do cạnh tranh.",
+          "B. cải cách đất nước.",
+          "C. đế quốc chủ nghĩa.",
+          "D. chủ nghĩa phát xít."
+        ],
+        correct: 2,
+        explanation: "Từ cuối thế kỉ XIX – đầu thế kỉ XX, do sự tập trung sản xuất và tư bản dẫn tới hình thành các tổ chức độc quyền, chủ nghĩa tư bản chuyển từ tự do cạnh tranh sang giai đoạn đế quốc chủ nghĩa."
+      },
+      {
+        id: "b2_c7",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 7",
+        question: "Chủ nghĩa đế quốc ra đời từ cuối thế kỉ XIX đầu thế kỉ XX là hệ quả trực tiếp của quá trình",
+        options: [
+          "A. xâm lược thuộc địa.",
+          "B. giao lưu buôn bán.",
+          "C. toàn cầu hóa.",
+          "D. hợp tác kinh tế."
+        ],
+        correct: 0,
+        explanation: "Chủ nghĩa đế quốc ra đời gắn liền với sự hình thành chủ nghĩa tư bản độc quyền và đẩy mạnh quá trình xâm lược, phân chia thuộc địa trên thế giới."
+      },
+      {
+        id: "b2_c8",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 8",
+        question: "Đến cuối thế kỉ XIX, các nước đế quốc chủ nghĩa đã thiết lập hệ thống thuộc địa rộng khắp ở",
+        options: [
+          "A. châu Âu, châu Mỹ và khu vực Tây Âu.",
+          "B. châu Âu, châu Úc và khu vực Bắc Mỹ.",
+          "C. châu Á, châu Phi và khu vực Mỹ La-tinh.",
+          "D. châu Mỹ, Tây Âu và khu vực Đông Âu."
+        ],
+        correct: 2,
+        explanation: "Đến cuối thế kỉ XIX, các nước đế quốc phương Tây đã cơ bản hoàn thành việc phân chia thuộc địa tại châu Á, châu Phi và khu vực Mĩ Latinh."
+      },
+      {
+        id: "b2_c9",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 9",
+        question: "Đầu thế kỉ XX, quốc gia nào sau đây có hệ thống thuộc địa rộng lớn nhất?",
+        options: [
+          "A. Đức.",
+          "B. I-ta-li-a.",
+          "C. Nhật.",
+          "D. Anh."
+        ],
+        correct: 3,
+        explanation: "Đầu thế kỉ XX, đế quốc Anh có hệ thống thuộc địa rộng lớn nhất thế giới (chiếm khoảng 1/4 diện tích và dân số thế giới), được mệnh danh là 'đế quốc mà mặt trời không bao giờ lặn'."
+      },
+      {
+        id: "b2_c10",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 10",
+        question: "Các tổ chức độc quyền ra đời ở các nước tư bản (từ cuối thế kỉ XIX đầu thế kỉ XX) là kết quả của sự liên minh giữa",
+        options: [
+          "A. vô sản và tư sản.",
+          "B. chủ nô và tư sản.",
+          "C. các nhà tư bản lớn.",
+          "D. địa chủ và quý tộc."
+        ],
+        correct: 2,
+        explanation: "Tổ chức độc quyền là sự liên minh giữa các nhà tư bản lớn để tập trung phần lớn việc sản xuất hoặc tiêu thụ một số hàng hóa nhằm thu lợi nhuận độc quyền cao."
+      },
+      {
+        id: "b2_c11",
+        part: 1,
+        topic: "bai2",
+        topicLabel: "Bài 2: Sự xác lập và phát triển của Chủ nghĩa tư bản",
+        numberLabel: "Bài 2 - Câu 11",
+        question: "Ở châu Á, cuối thế kỉ XIX, những quốc gia nào sau khi tiến hành cải cách, duy tân đã đưa đất nước theo con đường tư bản chủ nghĩa?",
+        options: [
+          "A. Nhật Bản và Xiêm.",
+          "B. Nhật Bản và Trung Quốc.",
+          "C. Xiêm và Việt Nam.",
+          "D. Xiêm và Ấn Độ."
+        ],
+        correct: 0,
+        explanation: "Cuối thế kỉ XIX, Nhật Bản (Cuộc Duy tân Minh Trị năm 1868) và Xiêm (cải cách của vua Ra-ma V) đã tiến hành cải cách toàn diện, giữ vững độc lập và phát triển theo con đường tư bản chủ nghĩa."
+      },
+
+      // ==================== BÀI 3: SỰ HÌNH THÀNH LIÊN BANG CỘNG HÒA XÃ HỘI CHỦ NGHĨA XÔ VIẾT ====================
+      {
+        id: "b3_c1",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 1",
+        question: "Sau cách mạng tháng Hai năm 1917, giai cấp tư sản ở nước Nga đã thành lập",
+        options: [
+          "A. Chính phủ tư sản lâm thời.",
+          "B. Chính phủ dân tộc dân chủ.",
+          "C. Chính quyền Xô viết.",
+          "D. Chính phủ dân chủ cộng hòa."
+        ],
+        correct: 0,
+        explanation: "Sau Cách mạng tháng Hai năm 1917, ở Nga xuất hiện cục diện hai chính quyền song song tồn tại: Chính phủ tư sản lâm thời của giai cấp tư sản và các Xô viết đại biểu công nhân, nông dân, binh lính."
+      },
+      {
+        id: "b3_c2",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 2",
+        question: "Sau Cách mạng tháng Hai năm 1917, chính quyền cách mạng của quần chúng nhân dân được thiết lập ở nước Nga được gọi là",
+        options: [
+          "A. chính phủ tư sản lâm thời.",
+          "B. chính phủ dân tộc dân chủ.",
+          "C. chính quyền Xô viết.",
+          "D. chính phủ dân chủ cộng hòa."
+        ],
+        correct: 2,
+        explanation: "Quần chúng nhân dân (công nhân, nông dân, binh lính) đã lập ra các Xô viết – chính quyền cách mạng của nhân dân."
+      },
+      {
+        id: "b3_c3",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 3",
+        question: "Đại hội Xô viết toàn Nga lần thứ hai họp (25/10/1917) đã tuyên bố",
+        options: [
+          "A. thành lập chính phủ Xô viết.",
+          "B. tham chiến chống Nhật ở châu Á.",
+          "C. thành lập khối Đồng minh chống phát xít.",
+          "D. thành lập chính phủ tư sản lâm thời."
+        ],
+        correct: 0,
+        explanation: "Đêm 25/10/1917 (theo lịch Nga cũ), Đại hội Xô viết toàn Nga lần thứ hai khai mạc tại điện Xmô-nưi, tuyên bố xóa bỏ Chính phủ tư sản lâm thời và thành lập Chính phủ Xô viết do V.I. Lênin đứng đầu."
+      },
+      {
+        id: "b3_c4",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 4",
+        question: "Một trong những quốc gia đầu tiên gia nhập Liên bang Cộng hòa xã hội chủ nghĩa Xô viết năm 1922 là",
+        options: [
+          "A. Nga.",
+          "B. Nhật Bản.",
+          "C. Campuchia.",
+          "D. Lào."
+        ],
+        correct: 0,
+        explanation: "Tháng 12/1922, Đại hội lần thứ nhất các Xô viết toàn Liên bang đã thông qua Tuyên bố thành lập Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết (Liên Xô) gồm 4 nước cộng hòa đầu tiên: Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ."
+      },
+      {
+        id: "b3_c5",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 5",
+        question: "Cách mạng tháng Hai năm 1917 ở Nga đã lật đổ",
+        options: [
+          "A. chế độ quân chủ chuyên chế.",
+          "B. chế độ độc tài quân sự.",
+          "C. chính phủ tư sản lâm thời.",
+          "D. Chính quyền Xô viết."
+        ],
+        correct: 0,
+        explanation: "Cách mạng tháng Hai năm 1917 đã lật đổ chế độ quân chủ chuyên chế của Nga hoàng Ni-cô-lai II tồn tại hàng trăm năm ở Nga."
+      },
+      {
+        id: "b3_c6",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 6",
+        question: "Năm 1924, Hiến pháp đầu tiên của Liên Xô đã",
+        options: [
+          "A. hoàn thành quá trình thành lập nhà nước Liên Xô.",
+          "B. kết thúc cuộc chiến tranh bảo vệ tổ quốc.",
+          "C. giải quyết yêu cầu hòa bình cho nhân dân.",
+          "D. giải quyết vấn đề ruộng đất cho nông dân."
+        ],
+        correct: 0,
+        explanation: "Tháng 1/1924, bản Hiến pháp đầu tiên của Liên Xô được thông qua, đánh dấu việc hoàn thành quá trình thành lập Nhà nước Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết."
+      },
+      {
+        id: "b3_c7",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 7",
+        question: "Sự ra đời của Liên bang cộng hòa xã hội chủ nghĩa Xô Viết (1922) đã",
+        options: [
+          "A. giải phóng các dân tộc trên toàn thế giới.",
+          "B. liên kết phong trào công nhân các nước tư bản.",
+          "C. tạo sức mạnh tổng hợp để xây dựng đất nước.",
+          "D. đập tan âm mưu xâm lược của các nước đế quốc."
+        ],
+        correct: 2,
+        explanation: "Sự thành lập Liên Xô năm 1922 đã tăng cường vị thế quốc tế của Nhà nước Xô viết và tạo nên sức mạnh tổng hợp để nhân dân Liên Xô tập trung xây dựng chủ nghĩa xã hội và bảo vệ đất nước."
+      },
+      {
+        id: "b3_c8",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 8",
+        question: "Lãnh đạo cách mạng tháng Mười Nga năm 1917 là",
+        options: [
+          "A. Các Mác.",
+          "B. Ăngghen.",
+          "C. Xtalin.",
+          "D. Lênin."
+        ],
+        correct: 3,
+        explanation: "V.I. Lênin cùng Đảng Bôn-sê-vích đã trực tiếp lãnh đạo nhân dân Nga làm nên thắng lợi của Cách mạng xã hội chủ nghĩa tháng Mười năm 1917."
+      },
+      {
+        id: "b3_c9",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 9",
+        question: "Nội dung nào sau đây phản ánh đúng sự ra đời của Liên bang Cộng hòa xã hội chủ nghĩa Xô viết năm 1922?",
+        options: [
+          "A. Phù hợp với lợi ích chung của các dân tộc trên đất nước Xô viết.",
+          "B. Phù hợp với xu thế phát triển chung của thế giới lúc bấy giờ.",
+          "C. Đáp ứng được nhiệm vụ cấp bách trong đấu tranh chống ngoại xâm.",
+          "D. Chưa phù hợp với nguyện vọng các dân tộc trên đất nước Xô viết."
+        ],
+        correct: 0,
+        explanation: "Sự thành lập Liên bang CHXHCN Xô viết dựa trên nguyên tắc bình đẳng, tự nguyện, phù hợp với lợi ích chung và nguyện vọng của các dân tộc trên đất nước Xô viết."
+      },
+      {
+        id: "b3_c10",
+        part: 1,
+        topic: "bai3",
+        topicLabel: "Bài 3: Sự hình thành Liên bang Cộng hòa Xã hội Chủ nghĩa Xô viết",
+        numberLabel: "Bài 3 - Câu 10",
+        question: "Liên bang Cộng hòa xã hội chủ nghĩa Xô viết ra đời năm 1922 đã",
+        options: [
+          "A. đánh dấu Liên Xô hoàn thành công cuộc đấu tranh chống thù trong, giặc ngoài.",
+          "B. chứng tỏ chế độ quân chủ chuyên chế do Nga hoàng đứng đầu hoàn toàn sụp đổ.",
+          "C. đánh dấu sự xác lập chế độ xã hội chủ nghĩa trên toàn lãnh thổ Liên Xô rộng lớn.",
+          "D. đánh dấu Liên Xô đã hoàn thành công cuộc xây dựng chế độ xã hội chủ nghĩa."
+        ],
+        correct: 2,
+        explanation: "Sự ra đời của Liên bang CHXHCN Xô viết năm 1922 đánh dấu sự xác lập chế độ xã hội chủ nghĩa trên toàn lãnh thổ Liên Xô rộng lớn (còn chế độ Nga hoàng sụp đổ từ Cách mạng tháng Hai 1917; công cuộc xây dựng CNXH tiếp tục qua các kế hoạch 5 năm sau đó)."
+      },
+
+      // ==================== BÀI 4: SỰ PHÁT TRIỂN CỦA CHỦ NGHĨA XÃ HỘI TỪ SAU CTTG II ĐẾN NAY ====================
+      {
+        id: "b4_c1",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 1",
+        question: "Trước chiến tranh thế giới II, quốc gia duy nhất đi theo con đường xã hội chủ nghĩa là",
+        options: [
+          "A. Lào.",
+          "B. Trung Quốc.",
+          "C. Liên Xô.",
+          "D. Việt Nam."
+        ],
+        correct: 2,
+        explanation: "Trước Chiến tranh thế giới thứ hai (1939–1945), Liên Xô là quốc gia duy nhất trên thế giới đi theo con đường xã hội chủ nghĩa, nằm giữa vòng vây của chủ nghĩa tư bản."
+      },
+      {
+        id: "b4_c2",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 2",
+        question: "Năm 1949, ở châu Á, quốc gia nào sau đây đi lên xây dựng chủ nghĩa xã hội?",
+        options: [
+          "A. Triều Tiên.",
+          "B. Cu Ba.",
+          "C. Trung Quốc.",
+          "D. Lào."
+        ],
+        correct: 2,
+        explanation: "Ngày 1/10/1949, nước Cộng hòa Nhân dân Trung Hoa được thành lập, đánh dấu Trung Quốc bước vào thời kì xây dựng chủ nghĩa xã hội."
+      },
+      {
+        id: "b4_c3",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 3",
+        question: "Sự ra đời của quốc gia nào sau đây đã mở rộng không gian địa lý của chủ nghĩa xã hội sang khu vực Mĩ Latinh?",
+        options: [
+          "A. Thái Lan.",
+          "B. Cuba.",
+          "C. Ấn Độ.",
+          "D. Iran."
+        ],
+        correct: 1,
+        explanation: "Sau thắng lợi của cách mạng Cuba năm 1959, nước Cộng hòa Cuba ra đời và đi theo con đường xã hội chủ nghĩa, mở rộng không gian địa lí của CNXH sang khu vực Mĩ Latinh."
+      },
+      {
+        id: "b4_c4",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 4",
+        question: "Nguyên nhân khách quan dẫn đến sự sụp đổ chủ nghĩa xã hội ở Liên Xô và Đông Âu là",
+        options: [
+          "A. đường lối lãnh đạo chủ quan, duy ý chí.",
+          "B. chưa khai thác tốt thành tựu khoa học kĩ thuật.",
+          "C. công cuộc cải tổ đất nước có nhiều sai lầm.",
+          "D. sự chống phá quyết liệt của các thế lực thù địch."
+        ],
+        correct: 3,
+        explanation: "Sự chống phá quyết liệt của các thế lực thù địch trong và ngoài nước (thông qua chiến lược 'diễn biến hòa bình'...) là nguyên nhân khách quan; còn A, B, C là các nguyên nhân chủ quan từ bên trong."
+      },
+      {
+        id: "b4_c5",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 5",
+        question: "Một trong những nguyên nhân chủ quan dẫn đến sự sụp đổ của chế độ xã hội chủ nghĩa ở Liên Xô và Đông Âu là",
+        options: [
+          "A. sự chống phá của các thế lực thù địch.",
+          "B. đường lối lãnh đạo chủ quan, duy ý chí.",
+          "C. không chịu tiến hành cải tổ đất nước.",
+          "D. niềm tin của các tầng lớp nhân dân suy giảm."
+        ],
+        correct: 1,
+        explanation: "Nguyên nhân chủ quan sâu xa là do đường lối lãnh đạo mang tính chủ quan, duy ý chí; cơ chế tập trung quan liêu bao cấp kéo dài; chậm sửa đổi trước biến động của tình hình thế giới."
+      },
+      {
+        id: "b4_c6",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 6",
+        question: "Một trong những khó khăn của Cuba trong công cuộc xây dựng chủ nghĩa xã hội từ 1991 đến nay là",
+        options: [
+          "A. lệnh cấm vận kéo dài của Mĩ và phương Tây.",
+          "B. sự chống phá quyết liệt của các thế lực thù địch.",
+          "C. mô hình kinh tế tập trung bao cấp kém hiệu quả.",
+          "D. mâu thuẫn sắc tộc, tôn giáo không thể điều hòa."
+        ],
+        correct: 0,
+        explanation: "Từ năm 1991 đến nay, bên cạnh việc mất đi sự viện trợ từ Liên Xô và Đông Âu, Cuba còn phải đối mặt với lệnh bao vây, cấm vận kinh tế kéo dài nhiều thập kỉ của Mĩ."
+      },
+      {
+        id: "b4_c7",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 7",
+        question: "Tháng 12-1978, quốc gia nào sau đây thực hiện công cuộc cải cách, mở cửa, đạt được thành tựu to lớn về kinh tế xã hội?",
+        options: [
+          "A. Liên Xô.",
+          "B. Cu-ba.",
+          "C. Ấn Độ.",
+          "D. Trung Quốc."
+        ],
+        correct: 3,
+        explanation: "Tại Hội nghị Trung ương 3 khóa XI (tháng 12/1978), Đảng Cộng sản Trung Quốc quyết định thực hiện đường lối cải cách, mở cửa do Đặng Tiểu Bình khởi xướng và đạt được nhiều thành tựu to lớn."
+      },
+      {
+        id: "b4_c8",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 8",
+        question: "Từ năm 1991 đến nay, quốc gia nào sau đây không xây dựng chủ nghĩa xã hội?",
+        options: [
+          "A. Trung Quốc.",
+          "B. Cuba.",
+          "C. Ấn Độ.",
+          "D. Việt Nam."
+        ],
+        correct: 2,
+        explanation: "Từ năm 1991 đến nay, Trung Quốc, Việt Nam, Lào và Cuba vẫn tiếp tục kiên định con đường xây dựng chủ nghĩa xã hội; Ấn Độ không phải là quốc gia xã hội chủ nghĩa."
+      },
+      {
+        id: "b4_c9",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 9",
+        question: "Năm 1999, Trung Quốc đã thu hồi chủ quyền đối với vùng lãnh thổ nào sau đây?",
+        options: [
+          "A. Ma Cao.",
+          "B. Thượng Hải.",
+          "C. Đài Loan.",
+          "D. Hồng Kông."
+        ],
+        correct: 0,
+        explanation: "Trung Quốc thu hồi chủ quyền đối với Hồng Kông từ Anh vào năm 1997 và thu hồi chủ quyền đối với Ma Cao từ Bồ Đào Nha vào năm 1999."
+      },
+      {
+        id: "b4_c10",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 10",
+        question: "Thắng lợi của Hồng quân Liên Xô trong những năm 1944 – 1945 đã tạo điều kiện cho sự ra đời của nhà nước dân chủ nhân dân ở các nước",
+        options: [
+          "A. Đông Âu.",
+          "B. Tây Âu.",
+          "C. Nam Âu.",
+          "D. Bắc Âu."
+        ],
+        correct: 0,
+        explanation: "Trong những năm 1944–1945, Hồng quân Liên Xô tiến quân truy kích phát xít Đức đã tạo điều kiện thuận lợi cho nhân dân các nước Đông Âu nổi dậy giành chính quyền, thành lập các nhà nước dân chủ nhân dân."
+      },
+      {
+        id: "b4_c11",
+        part: 1,
+        topic: "bai4",
+        topicLabel: "Bài 4: Sự phát triển của chủ nghĩa xã hội từ sau Chiến tranh thế giới thứ hai đến nay",
+        numberLabel: "Bài 4 - Câu 11",
+        question: "Miền Bắc Việt Nam tiến lên xây dựng chủ nghĩa xã hội sau thắng lợi của",
+        options: [
+          "A. cuộc kháng chiến chống thực dân Pháp năm 1954.",
+          "B. Hiệp định Pari về Việt Nam được kí kết năm 1973.",
+          "C. cuộc kháng chiến chống Mĩ và tay sai năm 1975.",
+          "D. quá trình thống nhất hai miền Nam – Bắc năm 1976."
+        ],
+        correct: 0,
+        explanation: "Sau thắng lợi của cuộc kháng chiến chống thực dân Pháp (1954), miền Bắc Việt Nam được hoàn toàn giải phóng và bước vào thời kì quá độ tiến lên xây dựng chủ nghĩa xã hội."
+      },
+
+      // ==================== PHẦN II: CÂU TRẮC NGHIỆM ĐÚNG/SAI TỪ TƯ LIỆU ====================
+      {
+        id: "p2_c1",
+        part: 2,
+        topic: "part2",
+        topicLabel: "Phần II: Trắc nghiệm Đúng/Sai (Tư liệu Cách mạng Tư sản)",
+        numberLabel: "Phần II - Câu 1",
+        question: "Đọc hai đoạn tư liệu sau đây và chọn Đúng hoặc Sai cho mỗi ý a, b, c, d:",
+        passage: `<strong>Tư liệu 1:</strong> “Tất cả mọi người sinh ra có quyền bình đẳng. Tạo hóa cho họ những quyền không ai có thể xâm phạm được; trong những quyền ấy, có quyền được sống, quyền tự do và quyền mưu cầu hạnh phúc”.<br><em>(Tuyên ngôn Độc lập Mĩ, năm 1776)</em><br><br><strong>Tư liệu 2:</strong> “Điều 1. Con người sinh ra đều có quyền tự do và bình đẳng. Những sự phân biệt xã hội chỉ có thể dựa trên lợi ích chung.<br>Điều 17. Quyền tư hữu là quyền bất khả xâm phạm và thiêng liêng không ai có thể bị tước bỏ”.<br><em>(Tuyên ngôn Nhân quyền và Dân quyền Pháp, năm 1789)</em>`,
+        statements: [
+          {
+            key: "a",
+            text: "Bản Tuyên ngôn Nhân quyền và Dân quyền ra đời từ cuộc cách mạng tư sản Pháp cuối thế kỉ XVIII.",
+            correct: true,
+            explanation: "Đúng. Tuyên ngôn Nhân quyền và Dân quyền được Quốc hội lập hiến Pháp thông qua tháng 8/1789 trong tiến trình Cách mạng tư sản Pháp cuối thế kỉ XVIII."
+          },
+          {
+            key: "b",
+            text: "Điểm chung của Tuyên ngôn Độc lập của nước Mĩ và Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp là đề cao quyền con người và quyền công dân.",
+            correct: true,
+            explanation: "Đúng. Cả hai bản tuyên ngôn đều khẳng định các quyền tự nhiên, thiêng liêng của con người như quyền tự do, quyền bình đẳng."
+          },
+          {
+            key: "c",
+            text: "Bản Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp năm 1789 không đề cao quyền tư hữu cá nhân vì đó là biểu hiện cho sự phân biệt giàu – nghèo trong xã hội.",
+            correct: false,
+            explanation: "Sai. Điều 17 của Tuyên ngôn khẳng định rõ: 'Quyền tư hữu là quyền bất khả xâm phạm và thiêng liêng không ai có thể bị tước bỏ' — đây là nguyên tắc cốt lõi bảo vệ tài sản của giai cấp tư sản."
+          },
+          {
+            key: "d",
+            text: "Trong Tuyên ngôn Độc lập của nước Việt Nam Dân chủ Cộng hòa (2/9/1945), Chủ tịch Hồ Chí Minh đã trích dẫn những câu nói nổi tiếng trong bản Tuyên ngôn Độc lập của nước Mĩ và Tuyên ngôn Nhân quyền và Dân quyền của nước Pháp.",
+            correct: true,
+            explanation: "Đúng. Mở đầu Tuyên ngôn Độc lập (2/9/1945), Chủ tịch Hồ Chí Minh đã trích dẫn lời bất hủ từ Tuyên ngôn Độc lập Mĩ (1776) và Tuyên ngôn Nhân quyền và Dân quyền Pháp (1789) để khẳng định quyền độc lập, tự do của dân tộc Việt Nam."
+          }
+        ]
+      },
+      {
+        id: "p2_c2",
+        part: 2,
+        topic: "part2",
+        topicLabel: "Phần II: Trắc nghiệm Đúng/Sai (Tư liệu Chủ nghĩa Đế quốc)",
+        numberLabel: "Phần II - Câu 2",
+        question: "Đọc đoạn tư liệu sau đây và chọn Đúng hoặc Sai cho mỗi ý a, b, c, d:",
+        passage: `“Bằng tham vọng và sức mạnh quân sự vượt trội, đặc biệt là lực lượng hải quân, đến cuối thế kỉ XIX, đầu thế kỉ XX, thực dân Anh đã lần lượt xâm chiếm nhiều thuộc địa trên thế giới. Bức tranh biếm họa “Người khổng lồ Rốt – đơ” trên một tạp chí ở Anh năm 1892 miêu tả tham vọng của Xe – xin Rốt – đơ – một ông trùm khai thác mỏ và chính trị gia người Anh – về việc xây dựng một tuyến đường sắt và điện báo kết nối các thuộc địa của Anh ở châu Phi”.<br><em>(Sách giáo khoa Lịch sử 11, Bộ Cánh diều, tr. 15)</em>`,
+        statements: [
+          {
+            key: "a",
+            text: "Đoạn tư liệu trên phản ánh quá trình giành giật thuộc địa giữa hai đế quốc Anh và Pháp.",
+            correct: false,
+            explanation: "Sai. Đoạn tư liệu chỉ đề cập đến sức mạnh hải quân, quá trình xâm chiếm thuộc địa của thực dân Anh và tham vọng kết nối thuộc địa châu Phi của Xe-xin Rốt-đơ, không nói về sự tranh giành giữa Anh và Pháp."
+          },
+          {
+            key: "b",
+            text: "Cuối thế kỉ XIX đầu thế kỉ XX, Anh là nước có hệ thống thuộc địa rộng lớn nhất thế giới.",
+            correct: true,
+            explanation: "Đúng. Nhờ lực lượng hải quân vượt trội, đến đầu thế kỉ XX, Anh sở hữu hệ thống thuộc địa rộng lớn nhất thế giới trải khắp các châu lục."
+          },
+          {
+            key: "c",
+            text: "Khu vực châu Phi là thuộc địa duy nhất của thực dân Anh.",
+            correct: false,
+            explanation: "Sai. Ngoài châu Phi, thực dân Anh còn có hệ thống thuộc địa rộng lớn ở châu Á (như Ấn Độ, Miến Điện, Mã Lai...), châu Đại Dương (Ô-xtrây-li-a, Niu Di-lân) và châu Mĩ (Ca-na-đa...)."
+          },
+          {
+            key: "d",
+            text: "Bức tranh biếm họa “Người khổng lồ Rốt – đơ” phản ánh quá trình đầu hàng của các nước châu Phi trước sự xâm lược của thực dân Anh.",
+            correct: false,
+            explanation: "Sai. Bức tranh biếm họa miêu tả tham vọng bành trướng và kế hoạch xây dựng tuyến đường sắt, điện báo kết nối các thuộc địa của Anh từ Bắc xuống Nam châu Phi của Xe-xin Rốt-đơ."
+          }
+        ]
+      },
+      {
+        id: "p2_c3",
+        part: 2,
+        topic: "part2",
+        topicLabel: "Phần II: Trắc nghiệm Đúng/Sai (Tư liệu Liên Xô)",
+        numberLabel: "Phần II - Câu 3",
+        question: "Đọc đoạn tư liệu sau đây và chọn Đúng hoặc Sai cho mỗi ý a, b, c, d:",
+        passage: `“Liên Xô, nhà nước chuyên chính vô sản đầu tiên, đã tỏ ra có sức mạnh phi thường. Ngay từ khi mới thành lập, Liên Xô chẳng những đập tan được bọn phản cách mạng trong nước, mà còn đánh thắng cuộc can thiệp vũ trang của 14 nước đế quốc, chưa đầy 30 năm sau lại đánh thắng hoàn toàn bọn phát xít Đức – Ý – Nhật, chẳng những bảo vệ được Nhà nước Xô viết mình mà còn góp phần to lớn giải phóng nhiều nước khác, cứu cả loài người khỏi ách nô lệ của chủ nghĩa phát xít”.<br><em>(Sách giáo khoa Lịch sử 11, Bộ Cánh diều, tr. 22)</em>`,
+        statements: [
+          {
+            key: "a",
+            text: "Liên Xô là một trong những nhà nước chuyên chính vô sản đầu tiên trên thế giới.",
+            correct: false,
+            explanation: "Sai. Đoạn tư liệu khẳng định rõ: 'Liên Xô, nhà nước chuyên chính vô sản đầu tiên' (duy nhất đầu tiên, không phải 'một trong những')."
+          },
+          {
+            key: "b",
+            text: "Nhà nước Liên Xô bắt đầu tỏ ra có sức mạnh phi thường từ sau khi đánh bại phát xít.",
+            correct: false,
+            explanation: "Sai. Ngay từ khi mới thành lập, Liên Xô đã tỏ ra có sức mạnh phi thường khi đập tan phản cách mạng trong nước và đánh thắng cuộc can thiệp vũ trang của 14 nước đế quốc."
+          },
+          {
+            key: "c",
+            text: "Việc Liên Xô đánh thắng phát xít đã tạo điều kiện cho nhiều nước khác đứng lên tự giải phóng.",
+            correct: true,
+            explanation: "Đúng. Thắng lợi của Liên Xô trước chủ nghĩa phát xít không chỉ bảo vệ Tổ quốc Xô viết mà còn góp phần to lớn giải phóng nhiều nước khác ở châu Âu và châu Á."
+          },
+          {
+            key: "d",
+            text: "Đoạn trích đã tóm tắt quá trình thành lập Liên bang cộng hòa xã hội chủ nghĩa Xô viết.",
+            correct: false,
+            explanation: "Sai. Đoạn trích khái quát sức mạnh và vai trò lịch sử của Nhà nước Xô viết từ khi thành lập đến khi đánh bại chủ nghĩa phát xít, không tóm tắt quá trình hợp nhất các nước cộng hòa để thành lập Liên bang năm 1922."
+          }
+        ]
+      },
+      {
+        id: "p2_c4",
+        part: 2,
+        topic: "part2",
+        topicLabel: "Phần II: Trắc nghiệm Đúng/Sai (Tư liệu Kinh tế Liên Xô thập niên 1980)",
+        numberLabel: "Phần II - Câu 4",
+        question: "Đọc đoạn tư liệu sau đây và chọn Đúng hoặc Sai cho mỗi ý a, b, c, d:",
+        passage: `“Nhận định của nhà kinh tế học người Mĩ gốc Nga (đạt giải Nô – ben kinh tế năm 1973) Vát – xi – li Lê – ôn – ti – ép: Kinh tế Liên Xô vào thập niên 1980 như “một con thuyền không thể đón gió” và dự báo nước này phải có những cải cách kịp thời. Ông cũng chỉ trích hệ thống tài chính Mĩ vào thời điểm đó – vốn không bị chính phủ kiểm soát, cho rằng kinh tế Mĩ như “con thuyền ra khơi mà không có bản đồ và la bàn”. Ông tin rằng cả hai hệ thống kinh tế Liên Xô và Mĩ đều cần cải cách. Đối với Liên Xô lúc đó đáng lẽ phải thực hiện bước quá độ từ kinh tế tập trung sang kinh tế thị trường một cách từ từ, dưới sự giám sát của chính quyền. Tuy nhiên, trên thực tế, hệ thống kinh tế Liên Xô đã bị đốt cháy thành tro và hệ thống thị trường ở Nga về sau đã phải xây dựng lại từ đầu”.<br><em>(Sách giáo viên Lịch sử 11, Bộ Kết nối tri thức với cuộc sống, tr. 73 – 74)</em>`,
+        statements: [
+          {
+            key: "a",
+            text: "Đoạn trích phản ánh nguyên nhân khách quan dẫn đến sự sụp đổ của chế độ xã hội chủ nghĩa ở Liên Xô.",
+            correct: false,
+            explanation: "Sai. Đoạn trích phản ánh những hạn chế nội tại (nguyên nhân chủ quan) trong mô hình kinh tế kế hoạch hóa tập trung và sai lầm trong cách thức cải tổ kinh tế ở Liên Xô thập niên 1980."
+          },
+          {
+            key: "b",
+            text: "Kinh tế Liên Xô vào thập niên 1980 phát triển mạnh mẽ, trong khi hệ thống tài chính Mĩ lại đang khủng hoảng.",
+            correct: false,
+            explanation: "Sai. Nhà kinh tế học ví kinh tế Liên Xô thập niên 1980 như 'một con thuyền không thể đón gió' (trì trệ, thiếu động lực) và cho rằng cả hai hệ thống kinh tế Liên Xô và Mĩ đều cần cải cách."
+          },
+          {
+            key: "c",
+            text: "Nếu Liên Xô không tiến hành cải cách thì chắc chắn kinh tế Liên Xô sẽ không bị “đốt cháy thành tro” và Liên Xô sẽ không bị sụp đổ.",
+            correct: false,
+            explanation: "Sai. Tư liệu chỉ rõ kinh tế Liên Xô vào thập niên 1980 đã trì trệ ('không thể đón gió') nên tất yếu phải cải cách kịp thời; vấn đề là cách làm quá độ vội vã, thiếu kiểm soát đã khiến hệ thống kinh tế sụp đổ."
+          },
+          {
+            key: "d",
+            text: "Theo tác giả, vào thập niên 1980, Liên Xô cần chuyển đổi từ nền kinh tế tập trung bao cấp sang kinh tế thị trường một cách nhanh chóng, ồ ạt.",
+            correct: false,
+            explanation: "Sai. Tác giả nhận định Liên Xô 'đáng lẽ phải thực hiện bước quá độ từ kinh tế tập trung sang kinh tế thị trường một cách từ từ, dưới sự giám sát của chính quyền', chứ không phải nhanh chóng, ồ ạt."
+          }
+        ]
+      },
+      {
+        id: "p2_c5",
+        part: 2,
+        topic: "part2",
+        topicLabel: "Phần II: Trắc nghiệm Đúng/Sai (Tư liệu Cải cách mở cửa ở Trung Quốc)",
+        numberLabel: "Phần II - Câu 5",
+        question: "Đọc đoạn tư liệu sau đây và chọn Đúng hoặc Sai cho mỗi ý a, b, c, d:",
+        passage: `“Hội nghị Trung ương 3 (khóa XI) của Ban Chấp hành Trung ương Đảng Cộng sản Trung Quốc (12/1978) đã quyết định thực hiện cải cách, mở cửa, xây dựng hiện đại hóa xã hội chủ nghĩa. Đường lối này được nâng lên thành đường lối chung tại Đại hội XII (1982) và Đại hội XIII (1987) của Đảng Cộng sản Trung Quốc: lấy phát triển kinh tế làm trung tâm, tiến hành cải cách, mở cửa, chuyển nền kinh tế kế hoạch hóa tập trung sang nền kinh tế thị trường xã hội chủ nghĩa linh hoạt hơn nhằm hiện đại hóa và xây dựng chủ nghĩa xã hội đặc sắc Trung Quốc, với mục tiêu biến Trung Quốc thành quốc gia giàu mạnh, dân chủ và văn minh”.<br><em>(Sách giáo khoa Lịch sử 11, bộ Cánh diều, tr. 27)</em>`,
+        statements: [
+          {
+            key: "a",
+            text: "Tại Đại hội XIII (1987), Ban Chấp hành Trung ương Đảng Cộng sản Trung Quốc đã quyết định cải cách, mở cửa đất nước.",
+            correct: false,
+            explanation: "Sai. Quyết định thực hiện cải cách, mở cửa được đề ra từ Hội nghị Trung ương 3 (khóa XI) tháng 12/1978; đến Đại hội XII (1982) và Đại hội XIII (1987) đường lối này được nâng lên thành đường lối chung."
+          },
+          {
+            key: "b",
+            text: "Công cuộc cải cách, mở cửa của Trung Quốc nhằm mục tiêu cuối cùng là chuyển đổi cách thức hoạt động của nền kinh tế theo hướng hiện đại.",
+            correct: false,
+            explanation: "Sai. Chuyển đổi nền kinh tế là biện pháp/nội dung trọng tâm, còn mục tiêu cuối cùng là hiện đại hóa và xây dựng chủ nghĩa xã hội đặc sắc Trung Quốc, biến Trung Quốc thành quốc gia giàu mạnh, dân chủ và văn minh."
+          },
+          {
+            key: "c",
+            text: "Nội dung đường lối cải cách – mở cửa ở Trung Quốc được xây dựng và hoàn thiện trong khoảng thời gian từ 1978 đến 1987.",
+            correct: false,
+            explanation: "Sai. Giai đoạn 1978–1987 là bước đầu hình thành đường lối chung; sau năm 1987 qua các kì đại hội tiếp theo, đường lối cải cách mở cửa của Trung Quốc vẫn tiếp tục được bổ sung và phát triển."
+          },
+          {
+            key: "d",
+            text: "Trong nội dung đường lối cải cách, mở cửa, Trung Quốc xác định sẽ xây dựng một mô hình xã hội chủ nghĩa mang màu sắc riêng của đất nước mình.",
+            correct: true,
+            explanation: "Đúng. Đoạn tư liệu nêu rõ mục tiêu 'hiện đại hóa và xây dựng chủ nghĩa xã hội đặc sắc Trung Quốc'."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG (STATE)
+    // =========================================================================
+    let userAnswers = {}; // Part 1: { [id]: number }, Part 2: { [id]: { a: boolean, b: boolean, c: boolean, d: boolean } }
+    let isSubmitted = false;
+    let currentFilter = 'all';
+    let showWrongOnly = false;
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let modalConfirmCallback = null;
+
+    // =========================================================================
+    // KHỞI TẠO & BỘ ĐẾM THỜI GIAN
+    // =========================================================================
+    function initApp() {
+      startTimer();
+      renderPalette();
+      renderQuestions();
+      updateProgress();
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!isSubmitted) {
+          timerSeconds++;
+          document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+        }
+      }, 1000);
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // LỌC CÂU HỎI & BẢNG ĐIỀU HƯỚNG
+    // =========================================================================
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      showWrongOnly = false;
+
+      // Cập nhật giao diện nút filter
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const key = btn.getAttribute('data-filter');
+        if (key === filterKey) {
+          btn.className = 'filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+        } else if (key === 'part2') {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+        }
+      });
+
+      const wrongBtn = document.getElementById('btn-filter-wrong');
+      if (wrongBtn) {
+        wrongBtn.innerHTML = '<i class="fa-solid fa-filter mr-1.5"></i>Chỉ xem câu sai';
+      }
+
+      renderQuestions();
+    }
+
+    function filterIncorrectOnly() {
+      showWrongOnly = !showWrongOnly;
+      const btn = document.getElementById('btn-filter-wrong');
+      if (showWrongOnly) {
+        currentFilter = 'all';
+        btn.innerHTML = '<i class="fa-solid fa-list mr-1.5"></i>Hiện tất cả câu';
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-filter mr-1.5"></i>Chỉ xem câu sai';
+      }
+      renderQuestions();
+    }
+
+    function toggleQuestionPalette() {
+      const container = document.getElementById('question-palette-container');
+      const chevron = document.getElementById('palette-chevron');
+      container.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function scrollToQuestion(id) {
+      // Nếu câu đang bị ẩn do bộ lọc, chuyển về 'all'
+      const targetEl = document.getElementById(`q-card-${id}`);
+      if (!targetEl) {
+        setFilter('all');
+      }
+      setTimeout(() => {
+        const el = document.getElementById(`q-card-${id}`);
+        if (el) {
+          const yOffset = -95;
+          const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }, 50);
+    }
+
+    // =========================================================================
+    // KIỂM TRA TRẠNG THÁI TỪNG CÂU
+    // =========================================================================
+    function isQuestionAnswered(q) {
+      if (q.part === 1) {
+        return typeof userAnswers[q.id] === 'number';
+      } else {
+        const ans = userAnswers[q.id];
+        if (!ans) return false;
+        return ['a', 'b', 'c', 'd'].every(k => typeof ans[k] === 'boolean');
+      }
+    }
+
+    function isQuestionFullyCorrect(q) {
+      if (q.part === 1) {
+        return userAnswers[q.id] === q.correct;
+      } else {
+        const ans = userAnswers[q.id] || {};
+        return q.statements.every(st => ans[st.key] === st.correct);
+      }
+    }
+
+    function updateProgress() {
+      const total = quizData.length;
+      const answered = quizData.filter(isQuestionAnswered).length;
+      document.getElementById('answered-count').textContent = answered;
+      document.getElementById('total-count').textContent = total;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      renderPalette();
+    }
+
+    function renderPalette() {
+      const palette = document.getElementById('question-palette');
+      palette.innerHTML = quizData.map((q, idx) => {
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+        if (isSubmitted) {
+          if (isQuestionFullyCorrect(q)) {
+            cls = 'bg-emerald-500 text-white border-emerald-600';
+          } else {
+            cls = 'bg-rose-500 text-white border-rose-600';
+          }
+        } else if (isQuestionAnswered(q)) {
+          cls = 'bg-indigo-600 text-white border-indigo-700';
+        }
+        const shortLabel = q.part === 1 ? `${idx + 1}` : `II.${q.id.replace('p2_c', '')}`;
+        return `
+          <button onclick="scrollToQuestion('${q.id}')" title="${q.numberLabel}"
+            class="h-8 rounded-lg border text-xs font-bold flex items-center justify-center transition cursor-pointer ${cls}">
+            ${shortLabel}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // XỬ LÝ CHỌN ĐÁP ÁN
+    // =========================================================================
+    function selectPart1Option(qId, optIdx) {
+      if (isSubmitted) return;
+      userAnswers[qId] = optIdx;
+      updateProgress();
+      renderSingleQuestion(qId);
+    }
+
+    function selectPart2Statement(qId, stmtKey, val) {
+      if (isSubmitted) return;
+      if (!userAnswers[qId]) userAnswers[qId] = {};
+      userAnswers[qId][stmtKey] = val;
+      updateProgress();
+      renderSingleQuestion(qId);
+    }
+
+    // =========================================================================
+    // RENDER DANH SÁCH CÂU HỎI
+    // =========================================================================
+    function getFilteredQuestions() {
+      return quizData.filter(q => {
+        if (showWrongOnly && isSubmitted) {
+          return !isQuestionFullyCorrect(q);
+        }
+        if (currentFilter === 'all') return true;
+        return q.topic === currentFilter;
+      });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      const filtered = getFilteredQuestions();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-3">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Không có câu hỏi nào trong mục này!</h3>
+            <p class="text-sm text-slate-500 mt-1">Chúc mừng bạn đã trả lời chính xác tất cả các câu hỏi.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let lastTopic = '';
+      let html = '';
+
+      filtered.forEach(q => {
+        if (q.topicLabel !== lastTopic) {
+          lastTopic = q.topicLabel;
+          html += `
+            <div class="pt-2 pb-1 flex items-center gap-2.5">
+              <span class="h-6 w-1.5 rounded-full ${q.part === 2 ? 'bg-amber-500' : 'bg-indigo-600'}"></span>
+              <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-slate-700">${q.topicLabel}</h2>
+            </div>
+          `;
+        }
+        html += buildQuestionCardHTML(q);
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderSingleQuestion(qId) {
+      const q = quizData.find(item => item.id === qId);
+      const cardEl = document.getElementById(`q-card-${qId}`);
+      if (q && cardEl) {
+        cardEl.outerHTML = buildQuestionCardHTML(q);
+      }
+    }
+
+    function buildQuestionCardHTML(q) {
+      const answered = isQuestionAnswered(q);
+      let statusBadge = '';
+
+      if (isSubmitted) {
+        if (q.part === 1) {
+          const isRight = userAnswers[q.id] === q.correct;
+          statusBadge = isRight
+            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-circle-check"></i> Chính xác</span>`
+            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800"><i class="fa-solid fa-circle-xmark"></i> ${typeof userAnswers[q.id] === 'number' ? 'Chưa đúng' : 'Chưa làm'}</span>`;
+        } else {
+          const ans = userAnswers[q.id] || {};
+          const rightCount = q.statements.filter(s => ans[s.key] === s.correct).length;
+          const badgeColor = rightCount === 4 ? 'bg-emerald-100 text-emerald-800' : (rightCount >= 2 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">Đúng ${rightCount}/4 ý</span>`;
+        }
+      } else if (answered) {
+        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700"><i class="fa-solid fa-check"></i> Đã chọn</span>`;
+      }
+
+      if (q.part === 1) {
+        const selectedIdx = userAnswers[q.id];
+        const optionsHTML = q.options.map((optText, idx) => {
+          let optClass = 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-indigo-50/60 hover:border-indigo-300';
+          let iconHTML = `<span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>`;
+
+          if (!isSubmitted) {
+            if (selectedIdx === idx) {
+              optClass = 'bg-indigo-50 border-indigo-500 text-indigo-950 ring-2 ring-indigo-500/20 font-medium';
+              iconHTML = `<span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${['A', 'B', 'C', 'D'][idx]}</span>`;
+            }
+          } else {
+            optClass += ' disabled-opt cursor-default';
+            if (idx === q.correct) {
+              optClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/20 font-semibold disabled-opt';
+              iconHTML = `<span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0"><i class="fa-solid fa-check"></i></span>`;
+            } else if (selectedIdx === idx && idx !== q.correct) {
+              optClass = 'bg-rose-50 border-rose-500 text-rose-950 ring-2 ring-rose-500/20 font-medium disabled-opt';
+              iconHTML = `<span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+            } else {
+              optClass = 'bg-slate-50/50 border-slate-200 text-slate-400 disabled-opt';
+            }
+          }
+
+          // Loại bỏ tiền tố "A. " trong text hiển thị vì đã có badge tròn A/B/C/D
+          const cleanText = optText.replace(/^[A-D]\.\s*/, '');
+
+          return `
+            <button type="button" onclick="selectPart1Option('${q.id}', ${idx})"
+              class="option-card w-full text-left p-3.5 rounded-xl border flex items-start gap-3 ${!isSubmitted ? 'cursor-pointer' : ''} ${optClass}">
+              ${iconHTML}
+              <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${cleanText}</span>
+            </button>
+          `;
+        }).join('');
+
+        const explanationHTML = isSubmitted ? `
+          <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/90 text-sm text-slate-700 leading-relaxed">
+            <div class="flex items-center gap-1.5 font-bold text-indigo-700 mb-1">
+              <i class="fa-solid fa-lightbulb text-amber-500"></i>
+              <span>Đáp án đúng: ${['A', 'B', 'C', 'D'][q.correct]} • Giải thích chi tiết:</span>
+            </div>
+            <p>${q.explanation}</p>
+          </div>
+        ` : '';
+
+        return `
+          <article id="q-card-${q.id}" class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs transition">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${q.numberLabel}</span>
+              ${statusBadge}
+            </div>
+            <h3 class="text-base sm:text-[16.5px] font-bold text-slate-900 leading-relaxed mb-4">${q.question}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${optionsHTML}
+            </div>
+            ${explanationHTML}
+          </article>
+        `;
+      } else {
+        // PHẦN II: TRẮC NGHIỆM ĐÚNG/SAI TỪ TƯ LIỆU
+        const ansObj = userAnswers[q.id] || {};
+        const statementsHTML = q.statements.map(st => {
+          const userVal = ansObj[st.key]; // true | false | undefined
+          let rowBorder = 'border-slate-200 bg-slate-50/50';
+          let feedbackTag = '';
+
+          if (isSubmitted) {
+            const isStmtRight = userVal === st.correct;
+            rowBorder = isStmtRight ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300 bg-rose-50/40';
+            feedbackTag = isStmtRight
+              ? `<span class="text-xs font-bold text-emerald-700 ml-2"><i class="fa-solid fa-check"></i> Đúng (Đáp án: ${st.correct ? 'Đúng' : 'Sai'})</span>`
+              : `<span class="text-xs font-bold text-rose-700 ml-2"><i class="fa-solid fa-xmark"></i> Sai (Đáp án đúng: ${st.correct ? 'Đúng' : 'Sai'})</span>`;
+          }
+
+          // Nút ĐÚNG
+          let btnTrueCls = 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-400';
+          if (!isSubmitted && userVal === true) {
+            btnTrueCls = 'bg-indigo-600 border-indigo-600 text-white shadow-xs';
+          } else if (isSubmitted) {
+            if (st.correct === true) {
+              btnTrueCls = 'bg-emerald-600 border-emerald-600 text-white';
+            } else if (userVal === true && st.correct === false) {
+              btnTrueCls = 'bg-rose-600 border-rose-600 text-white';
+            } else {
+              btnTrueCls = 'bg-white border-slate-200 text-slate-400 opacity-60';
+            }
+          }
+
+          // Nút SAI
+          let btnFalseCls = 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-400';
+          if (!isSubmitted && userVal === false) {
+            btnFalseCls = 'bg-indigo-600 border-indigo-600 text-white shadow-xs';
+          } else if (isSubmitted) {
+            if (st.correct === false) {
+              btnFalseCls = 'bg-emerald-600 border-emerald-600 text-white';
+            } else if (userVal === false && st.correct === true) {
+              btnFalseCls = 'bg-rose-600 border-rose-600 text-white';
+            } else {
+              btnFalseCls = 'bg-white border-slate-200 text-slate-400 opacity-60';
+            }
+          }
+
+          const stmtExplain = isSubmitted ? `
+            <p class="mt-2 text-xs sm:text-sm text-slate-600 bg-white/80 p-2.5 rounded-lg border border-slate-200/80">
+              <strong class="text-indigo-700">Giải thích ý ${st.key}):</strong> ${st.explanation}
+            </p>
+          ` : '';
+
+          return `
+            <div class="p-3.5 sm:p-4 rounded-xl border ${rowBorder} transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm sm:text-[15px] text-slate-800 leading-relaxed flex-1">
+                  <span class="font-bold text-indigo-700 mr-1">${st.key})</span> ${st.text}
+                  ${feedbackTag}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                  <button type="button" onclick="selectPart2Statement('${q.id}', '${st.key}', true)"
+                    class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition ${!isSubmitted ? 'cursor-pointer' : 'cursor-default'} ${btnTrueCls}">
+                    Đúng
+                  </button>
+                  <button type="button" onclick="selectPart2Statement('${q.id}', '${st.key}', false)"
+                    class="px-3.5 py-1.5 rounded-lg border text-xs sm:text-sm font-bold transition ${!isSubmitted ? 'cursor-pointer' : 'cursor-default'} ${btnFalseCls}">
+                    Sai
+                  </button>
+                </div>
+              </div>
+              ${stmtExplain}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article id="q-card-${q.id}" class="bg-white rounded-2xl border border-amber-200/90 p-5 sm:p-6 shadow-xs transition">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">${q.numberLabel} • Đọc hiểu tư liệu</span>
+              ${statusBadge}
+            </div>
+            <h3 class="text-base font-bold text-slate-900 mb-3">${q.question}</h3>
+            <blockquote class="p-4 mb-4 rounded-xl bg-amber-50/60 border-l-4 border-amber-500 text-sm sm:text-[15px] text-slate-800 leading-relaxed">
+              ${q.passage}
+            </blockquote>
+            <div class="space-y-2.5">
+              ${statementsHTML}
+            </div>
+          </article>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // NỘP BÀI, CHẤM ĐIỂM & LÀM LẠI
+    // =========================================================================
+    function handleSubmitClick() {
+      if (isSubmitted) {
+        showToast('Bài làm đã được chấm điểm. Bấm "Làm lại" nếu bạn muốn thi lại từ đầu.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const total = quizData.length;
+      const answered = quizData.filter(isQuestionAnswered).length;
+      const unanswered = total - answered;
+
+      if (unanswered > 0) {
+        openModal(
+          'Còn câu hỏi chưa hoàn thành',
+          `Bạn đã làm <strong>${answered}/${total}</strong> câu (còn <strong>${unanswered}</strong> câu chưa chọn hoặc chưa chọn đủ 4 ý Đúng/Sai). Bạn vẫn muốn nộp bài và chấm điểm ngay chứ?`,
+          'Nộp bài ngay',
+          submitExam
+        );
+      } else {
+        openModal(
+          'Xác nhận nộp bài',
+          `Bạn đã hoàn thành tất cả <strong>${total}/${total}</strong> câu hỏi. Bấm "Chấm điểm" để xem kết quả chi tiết.`,
+          'Chấm điểm',
+          submitExam
+        );
+      }
+    }
+
+    function submitExam() {
+      closeModal();
+      isSubmitted = true;
+      if (timerInterval) clearInterval(timerInterval);
+
+      // Tính điểm theo cấu trúc đề thi tốt nghiệp THPT mới:
+      // Phần I: 43 câu trắc nghiệm (tối đa 6.0 điểm -> mỗi câu ~ 6 / 43 điểm)
+      // Phần II: 5 câu Đúng/Sai (tối đa 4.0 điểm -> mỗi câu tối đa 0.8 điểm: đúng 1 ý = 0.1 của 0.8, 2 ý = 0.25 của 0.8, 3 ý = 0.5 của 0.8, 4 ý = 1.0 của 0.8)
+      const part1Questions = quizData.filter(q => q.part === 1);
+      const part2Questions = quizData.filter(q => q.part === 2);
+
+      let part1CorrectCount = 0;
+      part1Questions.forEach(q => {
+        if (userAnswers[q.id] === q.correct) part1CorrectCount++;
+      });
+
+      const part1MaxScore = 6.0;
+      const part1Score = (part1CorrectCount / part1Questions.length) * part1MaxScore;
+
+      let part2RightStatements = 0;
+      const totalStatements = part2Questions.length * 4;
+      let part2Score = 0;
+      const maxPerPart2Question = 4.0 / part2Questions.length; // 0.8 điểm/câu
+
+      part2Questions.forEach(q => {
+        const ans = userAnswers[q.id] || {};
+        let rightInQ = 0;
+        q.statements.forEach(st => {
+          if (ans[st.key] === st.correct) {
+            rightInQ++;
+            part2RightStatements++;
+          }
+        });
+        // Quy tắc tính điểm trắc nghiệm Đúng/Sai chuẩn Bộ GD&ĐT
+        let ratio = 0;
+        if (rightInQ === 1) ratio = 0.1;
+        else if (rightInQ === 2) ratio = 0.25;
+        else if (rightInQ === 3) ratio = 0.5;
+        else if (rightInQ === 4) ratio = 1.0;
+        part2Score += ratio * maxPerPart2Question;
+      });
+
+      const totalScore = part1Score + part2Score;
+      const totalItems = part1Questions.length + totalStatements;
+      const totalCorrectItems = part1CorrectCount + part2RightStatements;
+      const accuracyPct = Math.round((totalCorrectItems / totalItems) * 100);
+
+      // Cập nhật UI bảng điểm
+      document.getElementById('score-ten').textContent = totalScore.toFixed(2);
+      document.getElementById('part1-correct').textContent = part1CorrectCount;
+      document.getElementById('part1-total').textContent = `/ ${part1Questions.length} câu`;
+      document.getElementById('part1-points').textContent = `Điểm phần I: ${part1Score.toFixed(2)} / 6.00 đ`;
+
+      document.getElementById('part2-correct').textContent = part2RightStatements;
+      document.getElementById('part2-total').textContent = `/ ${totalStatements} ý`;
+      document.getElementById('part2-points').textContent = `Điểm phần II: ${part2Score.toFixed(2)} / 4.00 đ`;
+
+      document.getElementById('result-accuracy').textContent = `${accuracyPct}%`;
+      document.getElementById('result-time').textContent = `• ${formatTime(timerSeconds)}`;
+
+      let gradeText = 'Cần cố gắng thêm';
+      if (totalScore >= 9.0) gradeText = 'Xuất sắc! Nắm rất vững kiến thức';
+      else if (totalScore >= 8.0) gradeText = 'Giỏi! Kết quả rất tốt';
+      else if (totalScore >= 6.5) gradeText = 'Khá! Ôn lại các câu sai để đạt điểm tối đa';
+      else if (totalScore >= 5.0) gradeText = 'Trung bình! Cần xem kĩ phần giải thích';
+      document.getElementById('score-grade-label').textContent = `Đánh giá: ${gradeText}`;
+
+      // Hiển thị banner kết quả & cập nhật nút
+      document.getElementById('result-banner').classList.remove('hidden');
+      const topSubmit = document.getElementById('btn-submit-top');
+      topSubmit.innerHTML = '<i class="fa-solid fa-square-poll-vertical"></i><span>Đã chấm điểm</span>';
+      topSubmit.className = 'px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-sm shadow-sm flex items-center gap-2 cursor-pointer';
+
+      const bottomSubmit = document.getElementById('btn-submit-bottom');
+      bottomSubmit.innerHTML = '<i class="fa-solid fa-arrow-up mr-1.5"></i>Xem bảng điểm';
+
+      renderPalette();
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Đã chấm xong! Điểm của bạn: ${totalScore.toFixed(2)} / 10`);
+    }
+
+    function openResetModal() {
+      openModal(
+        'Làm lại bài kiểm tra?',
+        'Toàn bộ đáp án bạn đã chọn và thời gian làm bài hiện tại sẽ được đặt lại về ban đầu.',
+        'Làm lại ngay',
+        resetExam
+      );
+    }
+
+    function resetExam() {
+      closeModal();
+      userAnswers = {};
+      isSubmitted = false;
+      showWrongOnly = false;
+      timerSeconds = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('result-banner').classList.add('hidden');
+
+      const topSubmit = document.getElementById('btn-submit-top');
+      topSubmit.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Nộp bài</span>';
+      topSubmit.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-sm shadow-indigo-200 transition flex items-center gap-2 cursor-pointer';
+
+      const bottomSubmit = document.getElementById('btn-submit-bottom');
+      bottomSubmit.innerHTML = '<i class="fa-solid fa-check-double mr-1.5"></i>Nộp bài & Chấm điểm';
+
+      setFilter('all');
+      updateProgress();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã làm mới bài kiểm tra. Chúc bạn làm bài tốt!');
+    }
+
+    // =========================================================================
+    // MODAL & TOAST TIỆN ÍCH (KHÔNG DÙNG ALERT/CONFIRM TRÌNH DUYỆT)
+    // =========================================================================
+    function openModal(title, htmlMsg, confirmText, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').innerHTML = htmlMsg;
+      document.getElementById('modal-confirm-btn').textContent = confirmText;
+      modalConfirmCallback = onConfirm;
+
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+      if (typeof modalConfirmCallback === 'function') {
+        modalConfirmCallback();
+      }
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Khởi chạy ứng dụng khi tải trang xong
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
